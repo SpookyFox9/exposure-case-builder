@@ -97,6 +97,10 @@ def case_json(cf: CaseFile) -> str:
 
 # --- writing ---
 
+# Existing export file names use 8 hex chars; casekit's default is 16. Ids come from Tenable plugin and
+# product names, not free attacker input, and two ids that collide within one export call are refused.
+STEM_HASH_CHARS = 8
+
 
 def _write_all(files: dict[str, str], out_dir: Path, confirm: bool) -> tuple[Path, ...]:
     """casekit's confined, confirm-gated, atomic multi-file write (os.replace replaces a symlink, never follows
@@ -105,7 +109,7 @@ def _write_all(files: dict[str, str], out_dir: Path, confirm: bool) -> tuple[Pat
 
 
 def write_package_export(view: PackageView, out_dir: Path, confirm: bool = False) -> tuple[Path, ...]:
-    stem = safe_stem(view.package.package_id, "package")
+    stem = safe_stem(view.package.package_id, "package", hash_chars=STEM_HASH_CHARS)
     return _write_all(
         {
             f"{stem}.md": package_markdown(view),
@@ -119,7 +123,7 @@ def write_package_export(view: PackageView, out_dir: Path, confirm: bool = False
 
 
 def write_case_export(cf: CaseFile, out_dir: Path, confirm: bool = False) -> tuple[Path, ...]:
-    stem = safe_stem(cf.case_id, "case")
+    stem = safe_stem(cf.case_id, "case", hash_chars=STEM_HASH_CHARS)
     return _write_all(
         {f"{stem}.md": case_markdown(cf), f"{stem}.json": case_json(cf), f"{stem}-hosts.csv": case_hosts_csv(cf)},
         out_dir,
