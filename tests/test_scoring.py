@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -13,7 +13,7 @@ from exposure_case.scoring import (
     score_cluster,
 )
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def one(records):
@@ -85,15 +85,15 @@ def test_volume_saturates():
 
 def test_age_uses_oldest_active_finding_and_saturates():
     # first_found is 2026-05-24T09:01, so 7 whole days (and 15 hours) before 2026-06-01
-    comps, _ = components([finding("f1")], as_of=datetime(2026, 6, 1, tzinfo=timezone.utc))
+    comps, _ = components([finding("f1")], as_of=datetime(2026, 6, 1, tzinfo=UTC))
     assert comps["age"].raw == pytest.approx(7 / AGE_SATURATION_DAYS)
     assert comps["age"].weight == 5
-    old, _ = components([finding("f1")], as_of=datetime(2030, 1, 1, tzinfo=timezone.utc))
+    old, _ = components([finding("f1")], as_of=datetime(2030, 1, 1, tzinfo=UTC))
     assert old["age"].raw == 1.0
 
 
 def test_age_never_negative_when_as_of_precedes_first_found():
-    comps, _ = components([finding("f1")], as_of=datetime(2020, 1, 1, tzinfo=timezone.utc))
+    comps, _ = components([finding("f1")], as_of=datetime(2020, 1, 1, tzinfo=UTC))
     assert comps["age"].raw == 0.0
 
 
@@ -121,7 +121,7 @@ def test_total_is_sum_of_points_and_within_bounds():
                 state="REOPENED",
             )
         ],
-        as_of=datetime(2030, 1, 1, tzinfo=timezone.utc),
+        as_of=datetime(2030, 1, 1, tzinfo=UTC),
     )
     assert s.total == pytest.approx(sum(c.points for c in s.components))
     assert 0 < s.total <= 100

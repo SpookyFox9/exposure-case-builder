@@ -11,8 +11,10 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
+from casekit import decision_log
 
 from .text_safety import single_line
 
@@ -57,7 +59,7 @@ def _aware(value: datetime, name: str) -> datetime:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _validated_entry(
@@ -116,14 +118,13 @@ def record_disposition(
         )
     entry = _validated_entry(item_id, kind, analyst, disposition, note, clock(), data_as_of)
     target = Path(path)
+    if target.is_file() and target.stat().st_size >= MAX_LOG_BYTES:
+        raise DispositionError("the disposition log is full; archive or trim it before recording more")
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() and target.stat().st_size >= MAX_LOG_BYTES:
-            raise DispositionError("the disposition log is full; archive or trim it before recording more")
-        with open(target, "a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(entry.to_dict(), sort_keys=True, ensure_ascii=False) + "\n")
-    except OSError as exc:
-        raise DispositionError(f"cannot write the disposition log: {type(exc).__name__}") from None
+        # Unchained: keeps the log byte-compatible with entries written before casekit (sorted keys, raw UTF-8).
+        decision_log.append(target, entry.to_dict(), confirm=True, max_bytes=MAX_LOG_BYTES, chain=False)
+    except decision_log.DecisionLogError as exc:
+        raise DispositionError(f"cannot write the disposition log ({exc})") from None
     return entry
 
 

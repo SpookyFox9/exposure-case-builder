@@ -3,7 +3,7 @@ import dataclasses
 import io
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -29,7 +29,7 @@ from exposure_case.fixes import build_fix_packages, rank_packages
 from exposure_case.links import link_cases_and_fixes
 from exposure_case.scoring import fleet_size, rank_clusters
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 GOLDEN = Path(__file__).parent / "golden"
 
 

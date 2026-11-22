@@ -43,7 +43,11 @@ def test_the_commit_hook_scans_for_secrets_and_runs_every_gate():
 def test_ci_runs_the_same_script_on_oldest_and_newest_python():
     text = read(CI)
     assert "scripts/check_all.sh" in text
-    assert '"3.10"' in text and re.search(r'"3\.1[2-9]"', text)
+    floor = re.search(r'requires-python = ">=(3\.\d+)"', read(ROOT / "pyproject.toml"))
+    assert floor, "pyproject.toml must declare a requires-python floor"
+    assert f'"{floor.group(1)}"' in text, "CI must run the oldest supported Python"
+    newer = [v for v in re.findall(r'"3\.(\d+)"', text) if int(v) > int(floor.group(1).split(".")[1])]
+    assert newer, "CI must also run a newer Python than the floor"
 
 
 def test_ci_has_least_privilege_and_pins_every_action_to_a_commit():

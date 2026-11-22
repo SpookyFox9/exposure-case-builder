@@ -51,7 +51,7 @@ Turns a Tenable Vulnerability Management export into ranked **cases** (what is r
 
 ## How it works
 
-A stdio MCP server (`mcp==2.3.0`, Python 3.10+) wraps a standard-library engine. It reads an export saved by `scripts/fetch_tenable.py`, the only component that makes a network call. The server itself is read-only except two local writes, each needing `confirm=true`: export files in a fixed directory and an append-only disposition log. No tool accepts a file path or changes Tenable or any other system.
+A stdio MCP server (`mcp==2.3.0`, Python 3.11+) wraps a deterministic engine built on `casekit`. It reads an export saved by `scripts/fetch_tenable.py`, the only component that makes a network call. The server itself is read-only except two local writes, each needing `confirm=true`: export files in a fixed directory and an append-only disposition log. No tool accepts a file path or changes Tenable or any other system.
 
 **Outbound calls** (all from the fetch script, to `https://cloud.tenable.com` only): `POST /vulns/export` (creates an export job on Tenable's side, the only state change), `GET /vulns/export/{uuid}/status`, `GET /vulns/export/{uuid}/chunks/{n}`, and `GET /workbenches/vulnerabilities?date_range=90`. Every request sends Tenable's standard `User-Agent: Integration/1.0 (VENDOR; PRODUCT; Build/VERSION)` header. API keys come from environment variables only.
 

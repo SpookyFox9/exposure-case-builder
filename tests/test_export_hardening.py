@@ -4,7 +4,7 @@ import csv
 import dataclasses
 import io
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from test_export import NOW, build, case_file, fx, package_view, world  # noqa: F401  (world is a fixture)
@@ -249,7 +249,7 @@ def test_timeline_cap_keeps_the_most_recent_events():
     recs = []
     for i in range(50):
         f = fx(f"f{i:02d}", asset=f"a{i}")
-        recs.append(dataclasses.replace(f, first_found=datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(days=i)))
+        recs.append(dataclasses.replace(f, first_found=datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=i)))
     cases, _, links = build(recs)[0], None, build(recs)[2]
     cf = build_case_file(cases[0], links, NOW)
     md = case_markdown(cf, max_events=40)

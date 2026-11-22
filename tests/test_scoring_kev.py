@@ -1,6 +1,6 @@
 """KEV and VPR feed the exploit component (weights unchanged)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -8,7 +8,7 @@ from test_cluster import finding
 from exposure_case.cluster import build_clusters
 from exposure_case.scoring import WEIGHTS, score_cluster
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def exploit(*records):

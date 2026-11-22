@@ -2,7 +2,7 @@
 
 import dataclasses
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -14,7 +14,7 @@ from exposure_case.ingest import MAX_LIST_ITEMS, MAX_TEXT_CHARS, parse_record
 from exposure_case.links import link_cases_and_fixes
 from exposure_case.scoring import score_cluster
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def fx(fid, plugin=1, asset="a1", cpe="cpe:/a:v:p", solution="Update the package.", severity="high", **extra):
@@ -149,14 +149,14 @@ def test_host_table_shows_latest_name_and_oldest_first_seen():
     old = dataclasses.replace(
         fx("f1"),
         hostname="OLD",
-        first_found=datetime(2026, 1, 1, tzinfo=timezone.utc),
-        last_found=datetime(2026, 2, 1, tzinfo=timezone.utc),
+        first_found=datetime(2026, 1, 1, tzinfo=UTC),
+        last_found=datetime(2026, 2, 1, tzinfo=UTC),
     )
     new = dataclasses.replace(
         fx("f2", plugin=2),
         hostname="NEW",
-        first_found=datetime(2026, 5, 1, tzinfo=timezone.utc),
-        last_found=datetime(2026, 11, 1, tzinfo=timezone.utc),
+        first_found=datetime(2026, 5, 1, tzinfo=UTC),
+        last_found=datetime(2026, 11, 1, tzinfo=UTC),
     )
     host = build_fix_packages([old, new])[0].hosts[0]
     assert host.hostname == "NEW" and host.oldest_first_found == old.first_found

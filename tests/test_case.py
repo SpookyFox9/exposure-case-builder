@@ -1,5 +1,5 @@
 import dataclasses
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -10,7 +10,7 @@ from exposure_case.fixes import build_fix_packages, rank_packages
 from exposure_case.links import link_cases_and_fixes
 from exposure_case.scoring import fleet_size, rank_clusters
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def fx(fid, plugin=1, asset="a1", severity="high", cpe="cpe:/a:v:p", solution="Update the package.", **extra):

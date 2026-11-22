@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -12,8 +12,8 @@ from exposure_case.disposition import (
     record_disposition,
 )
 
-AS_OF = datetime(2026, 11, 2, tzinfo=timezone.utc)
-T0 = datetime(2026, 11, 3, 9, 0, tzinfo=timezone.utc)
+AS_OF = datetime(2026, 11, 2, tzinfo=UTC)
+T0 = datetime(2026, 11, 3, 9, 0, tzinfo=UTC)
 
 
 def rec(path, **overrides):
