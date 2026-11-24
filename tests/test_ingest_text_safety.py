@@ -58,7 +58,10 @@ def test_the_fast_path_matches_the_character_by_character_rule(keep_newline):
         "\u3000ideographic space",
     ]
     for s in samples:
-        text = s.replace("\t", " ").replace("\r", "")
+        text = s.replace("\r\n", "\n")
+        seps = ("\t", "\r", "\x0b", "\x0c", "\x85", chr(0x2028), chr(0x2029))
+        for sep in (*seps, *(() if keep_newline else ("\n",))):
+            text = text.replace(sep, " ")  # line breaks become spaces, they are not deleted
         slow = "".join(
             ch for ch in text if (keep_newline and ch == "\n") or unicodedata.category(ch) not in STRIPPED_CATEGORIES
         )

@@ -114,7 +114,7 @@ def test_csv_formulas_are_neutralized_after_cleaning(bad):
 
 def test_csv_cell_removes_invisible_characters_but_keeps_newlines():
     out = csv_cell("a\u200bb\u202ec\u2028d\ne")
-    assert out == "abc" + "d\ne"
+    assert out == "abc d\ne"  # U+2028 becomes a space, so words stay apart
 
 
 def test_csv_files_are_written_with_a_bom_so_excel_reads_unicode(world, tmp_path):  # noqa: F811
