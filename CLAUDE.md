@@ -10,7 +10,7 @@ Exposure Case Builder turns Tenable vulnerability findings into **cases** (what 
 
 ## Commands
 
-Python >=3.11 is required (casekit's floor; use `uv`). Tested on 3.11 and 3.14. On the `casekit-adoption` branch, casekit comes from the sibling checkout `../../AI Security Builds/casekit` (a uv path source), so this branch stays local until casekit is published.
+Python >=3.11 is required (casekit's floor; use `uv`). Tested on 3.11 and 3.14.
 
 ```bash
 uv sync --frozen                           # create .venv from uv.lock exactly (runtime and dev)

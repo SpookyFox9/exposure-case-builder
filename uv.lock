@@ -157,20 +157,14 @@ wheels = [
 
 [[package]]
 name = "casekit"
-version = "0.9.0"
-source = { editable = "../../AI Security Builds/casekit" }
+version = "0.9.1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "pydantic", specifier = ">=2.14,<3" }]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "coverage", specifier = "==7.17.4" },
-    { name = "pytest", specifier = "==9.2.0" },
-    { name = "ruff", specifier = "==0.17.6" },
+sdist = { url = "https://files.pythonhosted.org/packages/2a/45/fa4c638bcf59e64b225617b22b3e510b5a2731554144cdc41d0afd57194c/casekit-0.9.1.tar.gz", hash = "sha256:365a3eb17c50c5d97f29b3f8acc944cef6a3f6039cdf3f49fd627c34f8ab6d2e", size = 33197, upload-time = "2026-12-01T02:01:29.368Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d8/b5/54eeb56b6cdb9f26d2cedbad79471018bd39cd491fe84c66ac6ad6e12315/casekit-0.9.1-py3-none-any.whl", hash = "sha256:70eb8df8d5f7fdb0d89157431b3a2f43294029cb074d660d71baea895bbae129", size = 24695, upload-time = "2026-12-01T02:01:28.242Z" },
 ]
 
 [[package]]
@@ -493,7 +487,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "casekit", editable = "../../AI Security Builds/casekit" },
+    { name = "casekit", specifier = ">=0.9,<1" },
     { name = "mcp", specifier = "==2.3.0" },
 ]
 

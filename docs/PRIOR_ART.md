@@ -94,7 +94,7 @@ No code was reused. Patch Shepherd, the Chokepoint family and most others are MI
 
 ## Library decision: pyTenable
 
-Evaluated 2026-11-02 from PyPI metadata: pyTenable 26.10.1, MIT, **requires Python >= 3.11**, 14 runtime dependencies (requests, pydantic, marshmallow, gql, graphql-core, python-box, arrow and others). Our fetch path is four endpoints and the project promises Python >= 3.10 and one runtime dependency. **Decision: keep the stdlib client.** Revisit if the fetch surface grows (pagination, retries, other Tenable products). The community Tenable MCP server builds on pyTenable.
+Evaluated 2026-11-02 from PyPI metadata: pyTenable 26.10.1, MIT, **requires Python >= 3.11**, 14 runtime dependencies (requests, pydantic, marshmallow, gql, graphql-core, python-box, arrow and others). Our fetch path is four endpoints. **Decision: keep the stdlib client.** Python 3.11 is no longer the obstacle: since 2026-12-01 the project needs Python >= 3.11 and has two runtime dependencies, `mcp` and `casekit` (the author's shared library, whose only runtime dependency, pydantic, `mcp` already needs). pyTenable's 14 dependencies for a four-endpoint fetch are still the reason. Revisit if the fetch surface grows (pagination, retries, other Tenable products). The community Tenable MCP server builds on pyTenable.
 
 ## Other Exchange listings and repositories read (2026-11-04)
 

@@ -9,10 +9,6 @@ requires-python = ">=3.11"  # casekit's floor
 # shared, data-source-neutral pieces: evidence/score models, text safety, decision log, exports).
 dependencies = ["mcp==2.3.0", "casekit>=0.9,<1"]
 
-[tool.uv.sources]
-# casekit is private and unpublished until its TestPyPI release; this branch is local only.
-casekit = { path = "../../AI Security Builds/casekit", editable = true }
-
 [project.scripts]
 exposure-case-server = "exposure_case.server:main"
 
