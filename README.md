@@ -51,7 +51,7 @@ Each row says what that action alone affects. The package's totals are what it c
 
 ## Prerequisites
 
-- Python 3.10 or newer and [`uv`](https://docs.astral.sh/uv/)
+- Python 3.11 or newer and [`uv`](https://docs.astral.sh/uv/)
 - Claude Code, for the MCP server and the `/exposure-case` skill
 - To fetch your own data: a Tenable Vulnerability Management (cloud.tenable.com) read-only API key pair in `TENABLE_ACCESS_KEY` and `TENABLE_SECRET_KEY`. You do not need one to try the tool on the committed sample.
 

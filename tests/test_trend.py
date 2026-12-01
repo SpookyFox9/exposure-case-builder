@@ -1,5 +1,6 @@
 import dataclasses
 import random
+from datetime import UTC
 
 import pytest
 from test_ingest import raw_record
@@ -208,9 +209,9 @@ def test_open_to_reopened_is_reopened_not_still_active():
 
 
 def test_a_finding_that_resurfaced_since_the_baseline_is_reopened():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    resurfaced = dataclasses.replace(now("f1"), resurfaced=datetime(2026, 10, 15, tzinfo=timezone.utc))
+    resurfaced = dataclasses.replace(now("f1"), resurfaced=datetime(2026, 10, 15, tzinfo=UTC))
     assert category_of([rec("f1")], [resurfaced], "f1") == "reopened"
 
 

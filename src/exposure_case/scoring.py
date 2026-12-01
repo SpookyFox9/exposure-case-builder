@@ -13,6 +13,9 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from casekit.schema import ScoreBreakdown
+from casekit.scoring import score_with_breakdown
+
 from .cluster import Cluster
 from .ingest import FindingRecord
 
@@ -41,37 +44,10 @@ AGE_SATURATION_DAYS = 180
 RECURRENCE_SATURATION = 5
 
 
-@dataclass(frozen=True)
-class ScoreComponent:
-    name: str
-    weight: int
-    raw: float  # 0..1
-    detail: str
-
-    @property
-    def points(self) -> float:
-        return self.weight * self.raw
-
-    def to_dict(self) -> dict:
-        return {
-            "name": self.name,
-            "weight": self.weight,
-            "raw": round(self.raw, 4),
-            "points": round(self.points, 2),
-            "detail": self.detail,
-        }
-
-
-@dataclass(frozen=True)
-class Score:
-    components: tuple[ScoreComponent, ...]
-
-    @property
-    def total(self) -> float:
-        return sum(c.points for c in self.components)
-
-    def to_dict(self) -> dict:
-        return {"total": round(self.total, 2), "components": [c.to_dict() for c in self.components]}
+# casekit's models: a component is ``weight * raw`` (raw 0..1, validated); the breakdown's ``total`` is the sum
+# and ``to_dict()`` is the rounded form every report shows.
+Score = ScoreBreakdown
+Part = tuple[float, str]  # (raw 0..1, detail) for one component; the weight comes from WEIGHTS
 
 
 @dataclass(frozen=True)
@@ -93,9 +69,9 @@ def as_of_from(records: Sequence[FindingRecord]) -> datetime:
     return max(r.last_found for r in records)
 
 
-def _severity(c: Cluster) -> ScoreComponent:
+def _severity(c: Cluster) -> Part:
     worst = max(c.active, key=lambda r: SEVERITY_SCALE[r.severity]).severity
-    return ScoreComponent("severity", 30, SEVERITY_SCALE[worst], f"worst active severity: {worst}")
+    return SEVERITY_SCALE[worst], f"worst active severity: {worst}"
 
 
 def _exploit_signal(r: FindingRecord) -> tuple[float, str]:
@@ -113,59 +89,53 @@ def _exploit_signal(r: FindingRecord) -> tuple[float, str]:
     return 0.0, "no known exploit"
 
 
-def _exploit(c: Cluster) -> ScoreComponent:
+def _exploit(c: Cluster) -> Part:
     # compare (score, reason) so equal scores resolve by text, not by record order
     raw, why = max(_exploit_signal(r) for r in c.active)
     if any(r.in_the_news for r in c.active):
         raw, why = min(1.0, raw + EXPLOIT_IN_NEWS_BONUS), why + ", in the news"
-    return ScoreComponent("exploit", 25, raw, why)
+    return raw, why
 
 
-def _breadth(c: Cluster, fleet: int) -> ScoreComponent:
+def _breadth(c: Cluster, fleet: int) -> Part:
     n = c.asset_count
     denominator = math.log1p(max(fleet, n, 1))
-    return ScoreComponent(
-        "breadth", 15, min(1.0, math.log1p(n) / denominator), f"{n} of {max(fleet, n)} hosts affected"
-    )
+    return min(1.0, math.log1p(n) / denominator), f"{n} of {max(fleet, n)} hosts affected"
 
 
 def _finding(n: int) -> str:
     return f"{n} finding" if n == 1 else f"{n} findings"
 
 
-def _volume(c: Cluster) -> ScoreComponent:
+def _volume(c: Cluster) -> Part:
     n = len(c.plugin_ids)
     raw = min(1.0, math.log1p(n) / math.log1p(VOLUME_SATURATION))
-    return ScoreComponent(
-        "volume", 10, raw, f"{n} distinct {'vulnerability' if n == 1 else 'vulnerabilities'}, {_finding(len(c.active))}"
-    )
+    return raw, f"{n} distinct {'vulnerability' if n == 1 else 'vulnerabilities'}, {_finding(len(c.active))}"
 
 
-def _age(c: Cluster, as_of: datetime) -> ScoreComponent:
+def _age(c: Cluster, as_of: datetime) -> Part:
     days = max(0, (as_of - min(r.first_found for r in c.active)).days)
-    return ScoreComponent(
-        "age", 5, min(1.0, days / AGE_SATURATION_DAYS), f"oldest active finding first seen {days} days ago"
-    )
+    return min(1.0, days / AGE_SATURATION_DAYS), f"oldest active finding first seen {days} days ago"
 
 
-def _unsupported(c: Cluster) -> ScoreComponent:
+def _unsupported(c: Cluster) -> Part:
     n = sum(r.unsupported_by_vendor for r in c.active)
-    return ScoreComponent("unsupported", 5, 1.0 if n else 0.0, f"{_finding(n)} on vendor-unsupported software")
+    return (1.0 if n else 0.0), f"{_finding(n)} on vendor-unsupported software"
 
 
-def _recurrence(c: Cluster) -> ScoreComponent:
+def _recurrence(c: Cluster) -> Part:
     n = sum(r.state == "REOPENED" for r in c.active)
-    return ScoreComponent("recurrence", 5, min(1.0, n / RECURRENCE_SATURATION), f"{_finding(n)} reopened after a fix")
+    return min(1.0, n / RECURRENCE_SATURATION), f"{_finding(n)} reopened after a fix"
 
 
-def _patch(c: Cluster) -> ScoreComponent:
+def _patch(c: Cluster) -> Part:
     n = sum(r.has_patch for r in c.active)
-    return ScoreComponent("patch", 5, 1.0 if n else 0.0, f"{_finding(n)} with a vendor patch available")
+    return (1.0 if n else 0.0), f"{_finding(n)} with a vendor patch available"
 
 
 def score_cluster(cluster: Cluster, fleet: int, as_of: datetime) -> Score:
-    """Score one case. ``fleet`` is the total host count; ``as_of`` anchors ages."""
-    built = {
+    """Score one case. ``fleet`` is the total host count; ``as_of`` anchors ages. Weights come from WEIGHTS."""
+    parts = {
         "severity": _severity(cluster),
         "exploit": _exploit(cluster),
         "breadth": _breadth(cluster, fleet),
@@ -175,7 +145,7 @@ def score_cluster(cluster: Cluster, fleet: int, as_of: datetime) -> Score:
         "recurrence": _recurrence(cluster),
         "patch": _patch(cluster),
     }
-    return Score(tuple(built[name] for name, _ in WEIGHTS))
+    return score_with_breakdown(WEIGHTS, parts)
 
 
 def rank_clusters(clusters: Iterable[Cluster], fleet: int, as_of: datetime) -> tuple[RankedCluster, ...]:

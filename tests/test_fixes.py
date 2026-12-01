@@ -1,5 +1,5 @@
 import dataclasses
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -218,7 +218,7 @@ def test_package_is_frozen_and_serialises():
 
 
 def test_oldest_first_seen_per_host():
-    old = dataclasses.replace(fx("f1"), first_found=datetime(2026, 1, 1, tzinfo=timezone.utc))
-    new = dataclasses.replace(fx("f2", plugin=2), first_found=datetime(2026, 6, 1, tzinfo=timezone.utc))
+    old = dataclasses.replace(fx("f1"), first_found=datetime(2026, 1, 1, tzinfo=UTC))
+    new = dataclasses.replace(fx("f2", plugin=2), first_found=datetime(2026, 6, 1, tzinfo=UTC))
     host = build_fix_packages([old, new])[0].hosts[0]
     assert host.oldest_first_found == old.first_found

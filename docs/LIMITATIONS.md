@@ -13,6 +13,6 @@ The README lists the ones that matter most when using the tool. This is the comp
 - **Findings of severity info are not part of any case.**
 - **No owner or team field.** The tool reads no owner or team data (the tested tenant had no tags), so a case cannot say who owns a host; host tables show host, IP, OS and counts.
 - **Scope.** Tenable Vulnerability Management (cloud.tenable.com) only; Tenable Security Center and Nessus are not supported. Tested on one tenant *(private export)* (160 hosts, 19,437 findings: about 108 MB fetched in 30 seconds, loaded in under a second, 815 cases and 200 packages built in about one second). Larger tenants are untested; each export chunk is limited to 128 MB and a whole export to 1 GB.
-- **Python and platforms.** The full suite passes on Python 3.10 and 3.14, and CI runs 3.10 and 3.12 on Linux. It was developed on Windows 11 (one symlink test is skipped there); macOS is untested.
+- **Python and platforms.** The full suite passes on Python 3.11 and 3.15, and CI runs both on Linux. It was developed on Windows 11 (one symlink test is skipped there); macOS is untested.
 - **Narratives are Claude's.** The engine is deterministic; the cited narrative that Claude writes from it is not, and it is only as good as the skill and the analyst's review.
 - Hostnames and IPs in the committed sample are masked and are treated as opaque identifiers.

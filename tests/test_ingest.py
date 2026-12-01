@@ -1,6 +1,6 @@
 import dataclasses
 import json
-from datetime import timezone
+from datetime import UTC
 
 import pytest
 
@@ -60,7 +60,7 @@ def test_parse_record_maps_fields():
 
 def test_parse_record_timestamps_are_aware_utc():
     r = parse_record(raw_record())
-    assert r.first_found.tzinfo == timezone.utc
+    assert r.first_found.tzinfo == UTC
     assert r.first_found < r.last_found
 
 

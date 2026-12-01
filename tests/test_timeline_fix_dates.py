@@ -1,7 +1,7 @@
 """Real fix dates (last_fixed, resurfaced) replace the 'last seen' approximations when present."""
 
 import dataclasses
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from test_cluster import finding
 
@@ -10,7 +10,7 @@ from exposure_case.timeline import build_timeline
 
 
 def utc(text):
-    return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(text).replace(tzinfo=UTC)
 
 
 def timed(f, first="2026-06-01T00:00:00", last="2026-11-01T00:00:00", **fix):

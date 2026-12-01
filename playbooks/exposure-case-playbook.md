@@ -5,7 +5,7 @@ tells you how to set it up, run a triage session and share the results.
 
 ## 1. One-time setup
 
-1. `uv sync` in the repo. Python 3.10 or newer (via `uv`).
+1. `uv sync` in the repo. Python 3.11 or newer (via `uv`).
 2. Store your Tenable API keys outside the repo (read-only keys). On Windows the repo's helper scripts keep them
    DPAPI-encrypted under `~/.secrets/`; load them per session with `. ~/.secrets/tenable-env.ps1`. The keys live
    in `TENABLE_ACCESS_KEY` / `TENABLE_SECRET_KEY` and are never written to the repo.

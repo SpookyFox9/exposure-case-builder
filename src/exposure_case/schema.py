@@ -1,21 +1,12 @@
-"""The one core type every number in the tool is traced back through."""
+"""The one core type every number in the tool is traced back through.
+
+``Evidence`` is casekit's model: a pointer to a source record (a Tenable finding) that supports a case,
+package or timeline entry. It is frozen, rejects blank or non-text fields (pydantic ``ValidationError``,
+a ``ValueError``), and ``to_dict()`` gives ``{"source", "record_id"}``.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from casekit.schema import Evidence
 
-
-@dataclass(frozen=True)
-class Evidence:
-    """A pointer to a source record (a Tenable finding) that supports a case, package or timeline entry."""
-
-    source: str
-    record_id: str
-
-    def __post_init__(self) -> None:
-        for value in (self.source, self.record_id):
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError("evidence needs a non-empty source and record_id")
-
-    def to_dict(self) -> dict[str, str]:
-        return {"source": self.source, "record_id": self.record_id}
+__all__ = ["Evidence"]

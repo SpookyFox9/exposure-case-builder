@@ -10,7 +10,7 @@ Exposure Case Builder turns Tenable vulnerability findings into **cases** (what 
 
 ## Commands
 
-Python >=3.10 is required (the machine's default `python` is 3.9; use `uv`). Tested on 3.10 and 3.14.
+Python >=3.11 is required (casekit's floor; use `uv`). CI tests the floor and the newest line (3.11 and 3.15); the pinned table in `tests/test_workflow_gates.py` fails if `requires-python`, the mypy/ruff/black targets or the CI matrix drift from that policy, and once its `REVIEW_BY` date passes.
 
 ```bash
 uv sync --frozen                           # create .venv from uv.lock exactly (runtime and dev)
@@ -26,7 +26,7 @@ uv run python scripts/make_baseline.py data/sample <new-dir>   # synthetic earli
 
 ## Architecture
 
-A deterministic stdlib-only engine in `src/exposure_case/`:
+A deterministic engine in `src/exposure_case/`, standard library plus `casekit` (the shared, data-source-neutral evidence/score models, text safety, decision log and export writer):
 
 - `ingest` reads a saved export; `cluster` builds cases (patch families and single plugins); `fixes` builds fix packages (product plus kind of fix); `links` joins the two views; `scoring` ranks both with one documented weighted sum; `timeline`, `reconcile` and `case` assemble evidence; `report_md` and `export` render Markdown, CSV and JSON; `disposition` is the append-only decision log.
 - `common` (shared severity order, `worst_severity`, `plural`), `text_safety` (neutralizing untrusted text) and `schema` (`Evidence`) are the small shared pieces.

@@ -11,16 +11,12 @@ directory given, and are atomic per file.
 
 from __future__ import annotations
 
-import csv
-import hashlib
-import io
-import json
-import os
 from collections.abc import Iterable
 from pathlib import Path
 
+from casekit.export import ExportError, safe_stem, to_csv, to_json, write_files
+
 from .case import CaseFile, PackageView
-from .cluster import slugify
 from .fixes import HostLine
 from .report_md import case_markdown, package_markdown
 from .text_safety import csv_cell, md_cell, md_code, md_text
@@ -42,7 +38,6 @@ __all__ = [
     "write_package_export",
 ]
 
-MAX_STEM_CHARS = 60
 _HOST_HEADER = [
     "asset_uuid",
     "hostname",
@@ -56,21 +51,8 @@ _HOST_HEADER = [
 _ACTION_HEADER = ["solution", "plugins", "findings", "hosts", "worst_severity", "critical_findings", "critical_share"]
 
 
-class ExportError(ValueError):
-    """Raised when an export cannot be written."""
-
-
-def _csv(header: list[str], rows: Iterable[list[object]]) -> str:
-    out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(header)
-    for row in rows:
-        writer.writerow([csv_cell(v) for v in row])
-    return out.getvalue()
-
-
-def _json(data: object) -> str:
-    return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+_csv = to_csv  # formula cells defused by casekit.text.csv_cell, LF line endings
+_json = to_json  # indent 2, sorted keys, raw UTF-8, trailing newline
 
 
 def _host_csv_rows(hosts: Iterable[HostLine]) -> list[list[object]]:
@@ -115,54 +97,19 @@ def case_json(cf: CaseFile) -> str:
 
 # --- writing ---
 
-
-def _safe_stem(identifier: str, fallback: str) -> str:
-    """Readable, bounded, collision-proof file stem: slug plus a short hash of the exact id."""
-    slug = slugify(identifier)[:MAX_STEM_CHARS].strip("-") or fallback
-    digest = hashlib.sha1(identifier.encode("utf-8", "replace"), usedforsecurity=False).hexdigest()[:8]
-    return f"{slug}-{digest}"
-
-
-def _plan_files(files: dict[str, str], root: Path) -> list[tuple[Path, Path, str, str]]:
-    plan = []
-    for name, content in files.items():
-        if not name or Path(name).name != name:
-            raise ExportError(f"refusing to write outside the export directory: {name}")
-        final = root / name
-        if final.is_dir():
-            raise ExportError(f"a directory already exists at {name}")
-        plan.append((root / f".{name}.tmp", final, content, "utf-8-sig" if name.endswith(".csv") else "utf-8"))
-    return plan
+# Existing export file names use 8 hex chars; casekit's default is 16. Ids come from Tenable plugin and
+# product names, not free attacker input, and two ids that collide within one export call are refused.
+STEM_HASH_CHARS = 8
 
 
 def _write_all(files: dict[str, str], out_dir: Path, confirm: bool) -> tuple[Path, ...]:
-    """Write every file via a temp file and ``os.replace`` (which replaces a symlink rather than following it)."""
-    if confirm is not True:
-        raise ExportError("writing export files requires confirm=true")
-    try:
-        out_dir = Path(out_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        root = out_dir.resolve()
-    except OSError as exc:
-        raise ExportError(f"cannot use the export directory: {type(exc).__name__}") from None
-    plan = _plan_files(files, root)
-    try:
-        for tmp, _, content, encoding in plan:
-            tmp.unlink(missing_ok=True)
-            with open(tmp, "x", encoding=encoding, newline="\n") as handle:
-                handle.write(content)
-        for tmp, final, _, _ in plan:
-            os.replace(tmp, final)
-    except OSError as exc:
-        raise ExportError(f"export failed: {type(exc).__name__}") from None
-    finally:
-        for tmp, *_ in plan:
-            tmp.unlink(missing_ok=True)
-    return tuple(final for _, final, _, _ in plan)
+    """casekit's confined, confirm-gated, atomic multi-file write (os.replace replaces a symlink, never follows
+    it; CSV files get a UTF-8 BOM)."""
+    return write_files(files, out_dir, confirm=confirm)
 
 
 def write_package_export(view: PackageView, out_dir: Path, confirm: bool = False) -> tuple[Path, ...]:
-    stem = _safe_stem(view.package.package_id, "package")
+    stem = safe_stem(view.package.package_id, "package", hash_chars=STEM_HASH_CHARS)
     return _write_all(
         {
             f"{stem}.md": package_markdown(view),
@@ -176,7 +123,7 @@ def write_package_export(view: PackageView, out_dir: Path, confirm: bool = False
 
 
 def write_case_export(cf: CaseFile, out_dir: Path, confirm: bool = False) -> tuple[Path, ...]:
-    stem = _safe_stem(cf.case_id, "case")
+    stem = safe_stem(cf.case_id, "case", hash_chars=STEM_HASH_CHARS)
     return _write_all(
         {f"{stem}.md": case_markdown(cf), f"{stem}.json": case_json(cf), f"{stem}-hosts.csv": case_hosts_csv(cf)},
         out_dir,

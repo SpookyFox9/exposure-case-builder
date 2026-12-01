@@ -1,7 +1,7 @@
 """Regressions from the review of the MCP server, service and disposition log (commit 34909ac)."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -11,8 +11,8 @@ from exposure_case import service
 from exposure_case.service import ServiceError, Workspace
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample"
-AS_OF = datetime(2026, 11, 2, tzinfo=timezone.utc)
-T0 = datetime(2026, 11, 3, tzinfo=timezone.utc)
+AS_OF = datetime(2026, 11, 2, tzinfo=UTC)
+T0 = datetime(2026, 11, 3, tzinfo=UTC)
 GOOD = {
     "item_id": "plugin:1",
     "kind": "case",

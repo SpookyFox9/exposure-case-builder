@@ -1,6 +1,6 @@
 """Fix and risk fields carried by the export (solution, VPR, KEV, EPSS, CPE, fix dates)."""
 
-from datetime import timezone
+from datetime import UTC
 
 import pytest
 from test_ingest import raw_record
@@ -40,7 +40,7 @@ def test_solution_references_and_product_fields():
     assert r.see_also == ("https://example.test/a", "https://example.test/b")
     assert r.cves == ("CVE-2023-48795",) and r.cpe == ("cpe:/a:openbsd:openssh",)
     assert r.has_workaround is True and r.cvss3_base_score == 5.9 and r.epss_score == 1.163
-    assert r.patch_published.tzinfo == timezone.utc and r.patch_published.year == 2023
+    assert r.patch_published.tzinfo == UTC and r.patch_published.year == 2023
 
 
 def test_vpr_object_is_flattened():

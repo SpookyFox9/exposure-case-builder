@@ -4,7 +4,7 @@ import csv
 import dataclasses
 import io
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from test_export import NOW, build, case_file, fx, package_view, world  # noqa: F401  (world is a fixture)
@@ -114,7 +114,7 @@ def test_csv_formulas_are_neutralized_after_cleaning(bad):
 
 def test_csv_cell_removes_invisible_characters_but_keeps_newlines():
     out = csv_cell("a\u200bb\u202ec\u2028d\ne")
-    assert out == "abc" + "d\ne"
+    assert out == "abc d\ne"  # U+2028 becomes a space, so words stay apart
 
 
 def test_csv_files_are_written_with_a_bom_so_excel_reads_unicode(world, tmp_path):  # noqa: F811
@@ -249,7 +249,7 @@ def test_timeline_cap_keeps_the_most_recent_events():
     recs = []
     for i in range(50):
         f = fx(f"f{i:02d}", asset=f"a{i}")
-        recs.append(dataclasses.replace(f, first_found=datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(days=i)))
+        recs.append(dataclasses.replace(f, first_found=datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=i)))
     cases, _, links = build(recs)[0], None, build(recs)[2]
     cf = build_case_file(cases[0], links, NOW)
     md = case_markdown(cf, max_events=40)

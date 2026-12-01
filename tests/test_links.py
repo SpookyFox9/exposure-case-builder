@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from test_cluster import finding
@@ -7,7 +7,7 @@ from exposure_case.cluster import build_clusters
 from exposure_case.fixes import as_cluster, build_fix_packages, rank_packages
 from exposure_case.links import link_cases_and_fixes
 
-NOW = datetime(2026, 11, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 2, tzinfo=UTC)
 RH = "Red Hat Local Security Checks"
 
 

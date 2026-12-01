@@ -1,7 +1,7 @@
 """Hardening tests for untrusted export data (from code review)."""
 
 import json
-from datetime import timezone
+from datetime import UTC
 
 import pytest
 from test_ingest import _write_chunks, raw_record
@@ -23,7 +23,7 @@ from exposure_case.ingest import IngestError, load_findings, load_plugin_info, p
 )
 def test_timestamps_with_any_fraction_length_parse(ts):
     r = parse_record(raw_record(first_found=ts))
-    assert r.first_found.tzinfo == timezone.utc and r.first_found.year == 2026
+    assert r.first_found.tzinfo == UTC and r.first_found.year == 2026
 
 
 def test_timestamp_with_embedded_z_is_rejected():

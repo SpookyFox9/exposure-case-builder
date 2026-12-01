@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date
 
 from test_cluster import finding
 
@@ -10,12 +10,12 @@ from exposure_case.timeline import build_timeline
 
 def with_times(f, first, last):
     import dataclasses
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     return dataclasses.replace(
         f,
-        first_found=datetime.fromisoformat(first).replace(tzinfo=timezone.utc),
-        last_found=datetime.fromisoformat(last).replace(tzinfo=timezone.utc),
+        first_found=datetime.fromisoformat(first).replace(tzinfo=UTC),
+        last_found=datetime.fromisoformat(last).replace(tzinfo=UTC),
     )
 
 
