@@ -12,7 +12,7 @@ The decisions behind Exposure Case Builder, the scoring table and the tool list,
 | Two-list queue | `case_queue` returns single-vulnerability *threats* and patch *backlogs* separately | Large backlogs saturate the exploit component and would otherwise bury single exploited vulnerabilities |
 | Impact wording | A package's totals are what it *contains* across its distinct actions. Only each action's own row says what it alone clears | Tenable's data does not say one update supersedes another |
 | Disposition | `assigned`, `risk-accepted`, `false-positive`, `needs-info`. Append-only local JSONL, latest entry per item wins, needs `confirm=true`. Bulk views omit the free-text note | The human decides, and a stored note is replayed to a model |
-| Fetch client | Standard-library `urllib`, not pyTenable | pyTenable needs Python >= 3.11 and 14 runtime dependencies for a four-endpoint fetch. See `PRIOR_ART.md` |
+| Fetch client | Standard-library `urllib`, not pyTenable | pyTenable brings 14 runtime dependencies for a four-endpoint fetch. See `PRIOR_ART.md` |
 | Output locations | Absolute paths, default `~/.exposure-case/` | Nothing is ever written relative to the working directory |
 | MCP SDK and Python | `mcp==2.3.0`. Python >= 3.11, tested on 3.11 and 3.15 | `from mcp.server.mcpserver import MCPServer` |
 | Internals diagrams | Mermaid in `architecture.md`, checked by `tests/test_architecture_diagram.py` against the real tools, modules, imports and disposition-log readers | GitHub draws Mermaid with no build step or new dependency, and CI fails when the diagrams drift. Mermaid syntax itself is not checked locally (see `PRIOR_ART.md`) |

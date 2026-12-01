@@ -139,7 +139,7 @@ These are the limitations that matter most when using the tool. The full list, w
 
 Every outbound destination, scope and state-changing action:
 
-- **The engine and the MCP server make no network calls.** They read a saved export from disk.
+- **The engine and the MCP server make no network calls.** They read a saved export from disk. No module under `src/` directly imports a network library, and the package never loads casekit's optional `fetch` module; `tests/test_no_network.py` enforces both. (The `mcp` SDK ships HTTP transports; the server uses only stdio.)
 - **`scripts/fetch_tenable.py` is the only outbound path.** It talks to `https://cloud.tenable.com` over HTTPS and nothing else, using these calls:
   - `POST /vulns/export` with `{"num_assets": 50, "filters": {"state": ["open", "reopened", "fixed"]}}`. **This creates a vulnerability export job on Tenable's side.** That is the only state change and it touches no tenant data.
   - `GET /vulns/export/{uuid}/status` and `GET /vulns/export/{uuid}/chunks/{n}`, to poll and download that job.
@@ -157,7 +157,7 @@ Every outbound destination, scope and state-changing action:
 
 - **Sample data:** a Tenable-provided demonstration tenant (fake, masked data). A small trimmed sample is committed in `data/sample/` (1,125 findings, 154 hosts, 50 plugins; fake and masked, with plugin output removed because it can contain personal data); full exports are never committed.
 - **Code:** MIT, see `LICENSE`.
-- **Dependencies (all pinned, locked with hashes in `uv.lock`):** `mcp==2.3.0` (MIT) is the only runtime dependency, needed to speak the Model Context Protocol over stdio. The engine itself uses only the Python standard library. Six dev-only quality tools are pinned in `pyproject.toml`: `pytest` (MIT), `coverage` (Apache-2.0), `ruff` (MIT), `black` (MIT), `mypy` (MIT) and `bandit` (Apache-2.0).
+- **Dependencies (every version locked with hashes in `uv.lock`):** two runtime dependencies. `mcp==2.3.0` (MIT) speaks the Model Context Protocol over stdio. [`casekit`](https://github.com/SpookyFox9/casekit) (MIT, `>=0.9,<1`, 0.9.1 in the lock) is the same author's shared, data-source-neutral library; the engine uses its evidence and score models, text safety, decision log and export writer. casekit's only runtime dependency, `pydantic` (MIT), is one `mcp` already needs. The rest of the engine is the Python standard library. Six dev-only quality tools are pinned in `pyproject.toml`: `pytest` (MIT), `coverage` (Apache-2.0), `ruff` (MIT), `black` (MIT), `mypy` (MIT) and `bandit` (Apache-2.0).
 
 ## Development
 
