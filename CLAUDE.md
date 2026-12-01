@@ -10,7 +10,7 @@ Exposure Case Builder turns Tenable vulnerability findings into **cases** (what 
 
 ## Commands
 
-Python >=3.11 is required (casekit's floor; use `uv`). Tested on 3.11 and 3.14.
+Python >=3.11 is required (casekit's floor; use `uv`). CI tests the floor and the newest line (3.11 and 3.15); the pinned table in `tests/test_workflow_gates.py` fails if `requires-python`, the mypy/ruff/black targets or the CI matrix drift from that policy, and once its `REVIEW_BY` date passes.
 
 ```bash
 uv sync --frozen                           # create .venv from uv.lock exactly (runtime and dev)

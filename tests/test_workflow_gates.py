@@ -3,6 +3,8 @@
 import re
 import shutil
 import subprocess
+import tomllib
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -40,14 +42,42 @@ def test_the_commit_hook_scans_for_secrets_and_runs_every_gate():
     assert "exit 1" in text  # fails closed when a tool is missing
 
 
-def test_ci_runs_the_same_script_on_oldest_and_newest_python():
+# Support policy: the floor is the oldest CPython line that is not end-of-life, there is no upper
+# bound, and CI tests the floor and the newest released line. Update this table in the monthly
+# Python pass (3.11 reaches end-of-life in 2027-10; a new line is released each October).
+# REVIEW_BY makes the suite fail once the table may be stale; move it forward when you re-check.
+FLOOR = "3.11"
+NEWEST = "3.15"
+REVIEW_BY = date(2027, 10, 1)
+
+
+def test_python_support_table_is_current():
+    assert date.today() < REVIEW_BY, "re-check FLOOR and NEWEST against python.org, then move REVIEW_BY forward"
+
+
+def test_pyproject_matches_the_pinned_policy():
+    config = tomllib.loads(read(ROOT / "pyproject.toml"))
+    requires = config["project"]["requires-python"].replace(" ", "")
+    assert requires == f">={FLOOR}", "requires-python must be the policy floor, with no upper bound"
+    tool = config["tool"]
+    assert tool["mypy"]["python_version"] == FLOOR, "mypy must check against the floor"
+    target = "py" + FLOOR.replace(".", "")
+    assert tool["ruff"]["target-version"] == target and tool["black"]["target-version"] == [target]
+
+
+def test_ci_matrix_matches_the_pinned_policy():
+    text = read(CI)
+    assert len(re.findall(r"^\s+python:", text, re.MULTILINE)) == 1, "exactly one python matrix entry"
+    assert not re.search(r"^\s+(include|exclude):", text, re.MULTILINE), "the matrix must not add or drop lines"
+    matrix = re.search(r"^\s+python: \[([^\]]*)\]", text, re.MULTILINE)
+    assert matrix, "CI must have a python matrix"
+    assert re.findall(r'"([^"]+)"', matrix.group(1)) == [FLOOR, NEWEST], "CI must test the floor and the newest line"
+
+
+def test_ci_runs_the_same_script_as_the_commit_hook():
     text = read(CI)
     assert "scripts/check_all.sh" in text
-    floor = re.search(r'requires-python = ">=(3\.\d+)"', read(ROOT / "pyproject.toml"))
-    assert floor, "pyproject.toml must declare a requires-python floor"
-    assert f'"{floor.group(1)}"' in text, "CI must run the oldest supported Python"
-    newer = [v for v in re.findall(r'"3\.(\d+)"', text) if int(v) > int(floor.group(1).split(".")[1])]
-    assert newer, "CI must also run a newer Python than the floor"
+    assert "UV_PYTHON: ${{ matrix.python }}" in text, "every gate must run on the matrix Python"
 
 
 def test_ci_has_least_privilege_and_pins_every_action_to_a_commit():
